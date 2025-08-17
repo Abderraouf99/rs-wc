@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::{fmt::Display, str::Chars};
 
 pub struct FileMetrics {
     pub file_name: Option<String>,
@@ -22,18 +22,24 @@ impl FileMetrics {
         self.byte_count = Some(input.len());
     }
 
-    pub fn count_lines(&mut self, input: &String) {
-        let lines: Vec<&str> = input.split('\n').collect();
+    fn peek_next(&self, iter: &Chars<'_>) -> Option<char> {
+        return iter.clone().next();
+    }
 
-        self.line_count = Some(lines.len() - 1);
+    pub fn count_lines(&mut self, input: &String) {
+        let mut lines = 0;
+        let mut char_itr = input.chars();
+        while let Some(c) = char_itr.next() {
+            if c == '\n' && self.peek_next(&char_itr) != Some('\n') {
+                lines += 1;
+            }
+        }
+        self.line_count = Some(lines);
     }
 
     pub fn count_words(&mut self, input: &String) {
         let word_count = input
-            .replace('\n', " ")
-            .replace('\t', " ")
-            .replace('\r', " ")
-            .split(" ")
+            .split(char::is_whitespace)
             .into_iter()
             .map(|w| {
                 if w.trim().len() == 0 {
